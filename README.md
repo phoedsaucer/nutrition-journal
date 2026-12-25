@@ -1,15 +1,14 @@
 # Nutrition Journal
-Static application for GitHub Pages. Data is never committed, logged in analytics or uploaded to GitHub. Google OAuth uses only the per-file `drive.file` scope. The first successful login creates a private spreadsheet named **Дневник питания — Nutrition Journal** with tabs Entries and Settings. Photos are resized to JPEG in the browser, stripped of original metadata, and saved as private Google Drive files; the Sheet stores IDs, not public URLs.
 
-## Configure Google login
-1. Create a Google Cloud project (no billing required for this app).
-2. Enable Google Drive API and Google Sheets API.
-3. Google Auth Platform > Branding, provide app name and support email; Audience: External, testing, add the intended user's email as a test user. Use only scope https://www.googleapis.com/auth/drive.file.
-4. Clients > create OAuth client ID > Web application > Authorized JavaScript origins: `https://phoedsaucer.github.io` (without a path). No client secret is needed or committed, no redirect URI for the GIS popup token flow.
-5. Copy only the client ID into config.js (`GOOGLE_CLIENT_ID`). Make sure the Google consent screen uses the official authorized domain instructions if required.
-6. Open GitHub Pages, log in, then verify private Drive file access, manual add/edit/delete, optional photo and the companion assistant's Google Sheets access. Until configured, demo only; no live storage.
+Static GitHub Pages frontend and separate Cloudflare Worker + D1 data API. Personal content never goes into GitHub. All accounts are invitation-only and each account's data and photos are scoped by the server's authenticated account ID. The owner may issue a one-use invitation to a different person; the owner cannot read that person's records from the app. The owner's separate assistant access is scoped to the owner's entries and cannot read photos or invite users.
 
-## Data layout
-Entries A:N: ID, ISO local date, title, meal, total kcal, grams, protein, fat, carbs, estimate, note, Google Drive photo file ID, created timestamp, deleted. Append new entries with stable UUIDs and RAW values. Edit by ID (lookup fresh row). Remove by marking N TRUE. Photo files remain private in Drive even if a diary record is deleted. Settings B2 is daily target (default 1800). Avoid storing formulas or authentication data in cells. Do not populate with foods merely proposed or ordered.
+## Authentication
+The browser derives a key from the password with per-user random salt and PBKDF2-SHA256 (600,000 iterations), sends only that credential over HTTPS; the server stores SHA-256 of the derived value, not passwords or the reusable derived value. Login attempts are limited by username and IP. Session tokens are random, hashed in the DB and revocable. Browser token is kept in memory (reload requires sign-in); no credentials in GitHub or browser local storage. Use a password manager and a unique password of at least 15 characters. Invitation codes are random, single-use, time-limited and stored hashed. Admin recovery requires deliberate action; no insecure password reset endpoint.
 
-`npm test`: mocked Google API requests and demo tests; actual OAuth and live Google storage require client configuration and a successful login.
+## Data
+D1 free tier; photos compressed to JPEG in the browser (300 KB maximum), stored in private per-owner rows. The Worker has no public photo links. Images are limited per account to protect the DB quota. User-selected deletions clear the entry; photo management is available separately in backend administration while preserving other accounts. Server uses validated fields and parameterized SQL.
+
+## Deploy
+Configure a dedicated Cloudflare Worker with a D1 binding named `DB`. Apply backend/schema.sql to the dedicated DB. Do not add credentials or actual account IDs to this repository. Configure the API endpoint in config.js. Create initial owner invitation and assistant key hashes through the database admin console. Never commit their plaintext. Frontend origin is fixed in backend/worker.js. Deploy frontend from main on GitHub Pages.
+
+`npm test` and `node backend/test.mjs`: isolated tests; production tests cover invitation, incorrect login, entries/photo/goal isolation, mutations and logout. No real data is used in tests.

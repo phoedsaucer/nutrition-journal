@@ -1,2 +1,1 @@
-// Public OAuth client identifier only, never a secret. Replace after Google Cloud configuration.
-export const GOOGLE_CLIENT_ID = '';
+export const API_URL = 'https://nutrition-journal-api.telegram-chatgpt-mcp.workers.dev';
