@@ -26,3 +26,15 @@ db.prepare('INSERT INTO assistant_keys(hash,owner) VALUES(?,?)').run(await H(own
 assert.equal((await hit('/api/journal','GET',undefined,o.token,'https://evil.example')).status,403);
 assert.equal((await hit('/auth/logout','POST',{},o.token)).status,200);assert.equal((await hit('/api/journal','GET',undefined,o.token)).status,401);
 console.log('PASS: invite-only registration, one-use invitation, login, owner-only invite, row/photo/target isolation, assistant owner read, photo access denial, origin and logout');
+// Cross-origin cookie is HttpOnly, partitioned, scoped and not accepted without the exact approved Origin/header.
+const origin='https://phoedsaucer.github.io', originHeaders={Origin:origin,'X-Journal-Client':'journal-v1','Content-Type':'application/json','CF-Connecting-IP':'test-ip'};
+const call=(path,method='GET',b,headers={})=>worker.fetch(new Request('https://api.test'+path,{method,headers:{...originHeaders,...headers},body:b===undefined?undefined:JSON.stringify(b)}),env);
+const logged=await call('/auth/login','POST',{username:'owner1',derived:deriv});assert.equal(logged.status,200);const sc=logged.headers.get('Set-Cookie');assert.match(sc,/^__Host-nutrition_session=[0-9a-f]{64}; Path=\/; Max-Age=1209600; HttpOnly; Secure; SameSite=None; Partitioned$/);let ck=sc.split(';')[0];assert.equal(logged.headers.get('Access-Control-Allow-Credentials'),'true');assert.equal((await call('/api/journal','GET',undefined,{Cookie:ck})).status,200);assert.equal((await call('/api/journal','GET',undefined,{Cookie:ck,'X-Journal-Client':''})).status,401);assert.equal((await call('/api/journal','GET',undefined,{Cookie:ck,Origin:'https://evil.example'})).status,403);
+assert.equal((await hit('/api/entries','POST',{entries:[{id:'attach',day:'2026-12-26',name:'test photo',kcal:100}]},ownerKey)).status,200);
+assert.equal((await hit('/api/entries/attach/photo','POST',{base64:'/9j/AAAA'},m.token)).status,403);
+assert.equal((await hit('/api/entries/attach/photo','POST',{base64:'/9j/AAAA'},ownerKey)).status,200);
+assert.equal((await hit('/api/entries/attach/photo','POST',{base64:'/9j/AAAA'},ownerKey)).status,200);
+assert.equal((await hit('/api/entries/attach/photo','POST',{base64:'/9j/BBBB'},ownerKey)).status,409);
+const record=(await (await call('/api/journal','GET',undefined,{Cookie:ck})).json()).entries.find(x=>x.id==='attach');assert.ok(record.photoId);assert.equal((await call('/api/photo/'+record.photoId,'GET',undefined,{Cookie:ck})).status,200);assert.equal((await hit('/api/photo/'+record.photoId,'GET',undefined,m.token)).status,404);assert.equal((await hit('/api/photo/'+record.photoId,'GET',undefined,ownerKey)).status,403);
+const logout=await call('/auth/logout','POST',{},{Cookie:ck});assert.equal(logout.status,200);assert.match(logout.headers.get('Set-Cookie'),/Max-Age=0/);assert.equal((await call('/api/journal','GET',undefined,{Cookie:ck})).status,401);
+console.log('PASS: persistent cookie, origin/CSRF checks, logout, write-only photo attachment, idempotency, privacy');
