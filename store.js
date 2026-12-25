@@ -19,11 +19,11 @@ export async function derivePassword(password,salt,iterations=600000){
 export const createSalt=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');
 export class JournalStore{
  constructor(url,fetcher=(...args)=>globalThis.fetch(...args)){this.url=url.replace(/\/$/,'');this.fetcher=fetcher;this.token=null;this.role=null;this.username=null;this.sheetId=null}
- async request(path,method='GET',body){let h={};if(this.token)h.Authorization='Bearer '+this.token;if(body!==undefined)h['Content-Type']='application/json';const r=await this.fetcher(this.url+path,{method,headers:h,body:body===undefined?undefined:JSON.stringify(body),cache:'no-store'});let j;try{j=await r.json()}catch{throw Error('Не удалось получить ответ сервера.')}if(!r.ok)throw Error(j.error||'Ошибка сервера');return j}
+ async request(path,method='GET',body){let h={'X-Journal-Client':'journal-v1'};if(this.token)h.Authorization='Bearer '+this.token;if(body!==undefined)h['Content-Type']='application/json';const r=await this.fetcher(this.url+path,{method,headers:h,body:body===undefined?undefined:JSON.stringify(body),cache:'no-store',credentials:'include'});let j;try{j=await r.json()}catch{throw Error('Не удалось получить ответ сервера.')}if(!r.ok)throw Error(j.error||'Ошибка сервера');return j}
  async login(username,password){let salt=await this.request('/auth/salt','POST',{username});if(salt.iterations!==600000)throw Error('Неизвестный формат проверки пароля.');let derived=await derivePassword(password,salt.salt,salt.iterations);let r=await this.request('/auth/login','POST',{username,derived});this.token=r.token;this.role=r.role;this.username=r.username;return this.read()}
  async register(username,password,invite){if(password.length<15)throw Error('Пароль должен содержать минимум 15 символов.');let salt=createSalt(),derived=await derivePassword(password,salt);let r=await this.request('/auth/register','POST',{username,salt,derived,invite});this.token=r.token;this.role=r.role;this.username=r.username;return this.read()}
- async logout(){try{if(this.token)await this.request('/auth/logout','POST',{})}finally{this.token=null}}
- async read(){return this.request('/api/journal')}
+ async logout(){try{await this.request('/auth/logout','POST',{})}finally{this.token=null}}
+ async read(){const r=await this.request('/api/journal');this.role=r.role??this.role;this.username=r.username??this.username;return r}
  async add(e){await this.request('/api/entries','POST',{entries:[e]});return this.read()}
  async edit(e){await this.request('/api/entries/'+encodeURIComponent(e.id),'PUT',e);return this.read()}
  async remove(id){await this.request('/api/entries/'+encodeURIComponent(id),'DELETE');return this.read()}
