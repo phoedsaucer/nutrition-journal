@@ -1,5 +1,5 @@
 import {API_URL} from './config.js';
-import {DemoStore,JournalStore,isoDate,parseDate,shift,period,summarize,CATEGORIES} from './store.js?v=fetch-fix1';
+import {DemoStore,JournalStore,isoDate,parseDate,shift,period,summarize,CATEGORIES} from './store.js?v=session-photo2';
 const $=id=>document.getElementById(id),nf=new Intl.NumberFormat('ru-RU',{maximumFractionDigits:1}),fmt=n=>nf.format(n),today=()=>isoDate(new Date());
 let registerMode=false,selected=today(),mode='week',view='log',store=null,state=null,demo=false,editId=null,editPhoto='',deleteId=null,photoUrl=null,loadedUrls=[],serial=0,busy=false;
 const captionDate=d=>parseDate(d).toLocaleDateString('ru-RU',{day:'numeric',month:'short',year:'numeric'});
@@ -47,3 +47,5 @@ $('confirmDelete').onclick=async()=>{$('confirmDelete').disabled=true;$('deleteE
 $('saveGoal').onclick=async()=>{setBusy(true);try{state=await store.setTarget(Number($('goal').value));render();msg('Цель сохранена.')}catch(e){msg(e.message,true)}finally{setBusy(false)}};
 $('csv').onclick=()=>{const [a,b]=period(selected,mode),s=summarize(state.entries,a,b),esc=x=>{let v=String(x??'');if(/^[=+@-]/.test(v))v="'"+v;return '"'+v.replaceAll('"','""')+'"'};const rows=[['Дата','Блюдо','Приём','ккал','г','Белки','Жиры','Углеводы','Приблизительно','Заметка'],...s.rows.map(x=>[x.day,x.name,x.meal,x.kcal,x.grams,x.protein,x.fat,x.carbs,x.estimated?'да':'нет',x.note])];const blob=new Blob(['\uFEFF',rows.map(r=>r.map(esc).join(';')).join('\n')],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),link=elem('a');link.href=url;link.download='nutrition-'+a+'_'+b+'.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),2000)};
 showLogin();
+async function restoreSession(){if(!API_URL)return;const candidate=new JournalStore(API_URL);$('signIn').disabled=true;$('loginNotice').textContent='Проверяю сохранённый вход…';try{const data=await candidate.read();if(store===null){store=candidate;initApp(data,false)}}catch{if(store===null)$('loginNotice').textContent=''}finally{$('signIn').disabled=false}}
+restoreSession();
