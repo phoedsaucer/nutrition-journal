@@ -2,3 +2,19 @@
 @media(max-width:720px){.mast{height:60px;padding:0 16px}.brand-sub{display:none}.sync{font-size:12px}.shell{display:block;padding:18px 15px 94px}.nav{position:fixed;bottom:0;left:0;right:0;top:auto;background:#fff;border-top:1px solid var(--line);z-index:10;display:grid;grid-template-columns:repeat(3,1fr);gap:0;padding:4px 8px calc(5px + env(safe-area-inset-bottom))}.nav button{display:flex;flex-direction:column;align-items:center;gap:2px;justify-content:center;font-size:12px;min-height:54px}.nav .nav-active{background:transparent;color:var(--green)}.headline{margin-bottom:18px;align-items:center}.headline h1{font-size:31px}.headline .primary{padding:10px 12px;white-space:nowrap;font-size:14px}.overview{padding:16px}.kcal strong{font-size:38px}.caption{font-size:13px}.macro{gap:4px;flex-direction:column}.entry-row{gap:9px;padding:12px 10px}.entry-photo{width:49px;height:49px}.entry-right{gap:0;align-items:center;flex-wrap:wrap;justify-content:flex-end}.entry-right button{min-width:33px;padding:7px 4px}.entry-text strong{font-size:15px}.summary>div{padding:0 11px}.summary strong{font-size:22px}.chartbox{padding:13px}.setting-row{align-items:flex-start;flex-direction:column;gap:10px}.goal-field{width:100%}.goal-field input{flex:1}.login{margin:8vh auto;padding:24px}.login h1{font-size:48px}.stats-header{gap:5px}.seg button{padding:8px}.chart button{font-size:10px}}@media(prefers-reduced-motion:no-preference){.progress span{transition:width .25s ease}}
 
 .auth-form{margin:22px 0}.auth-form .primary{margin-top:18px;width:100%}.auth-form .text-btn{width:100%;margin-top:6px}.auth-form input{font-size:16px}
+
+/* Compact helper keeps the diary in focus. */
+.kumi-widget{position:fixed;right:max(22px,env(safe-area-inset-right));bottom:max(22px,env(safe-area-inset-bottom));display:flex;align-items:flex-end;flex-direction:column;gap:10px;z-index:9;max-width:calc(100vw - 32px);pointer-events:none}
+.kumi-toggle,.kumi-panel{pointer-events:auto}
+.kumi-toggle{display:flex;align-items:center;gap:8px;position:relative;background:var(--green);color:white;border-radius:24px;padding:8px 14px;min-height:48px;box-shadow:0 3px 14px #1c24221e;font-weight:650;font-size:14px}
+.kumi-toggle:hover:not(:disabled){background:#1d5534}
+.kumi-toggle i{position:absolute;top:3px;right:3px;width:10px;height:10px;border:2px solid white;background:#d6a86a;border-radius:50%}
+.kumi-panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 38px #1c242221;width:min(315px,calc(100vw - 32px));padding:15px 16px}
+.kumi-panel-head{display:flex;align-items:center;gap:9px;margin-bottom:12px}
+.kumi-avatar{display:grid;place-items:center;width:34px;height:34px;background:var(--green-soft);color:var(--green);border-radius:10px}
+.kumi-panel h2{font-size:17px;line-height:1.35;margin:0 0 7px;font-weight:670}
+.kumi-panel p{margin:0;color:var(--muted);font-size:14px;line-height:1.5}
+.kumi-dismiss{margin-left:auto;height:44px;width:44px;min-height:44px;font-size:24px;border-radius:8px;padding:0;color:var(--muted)}
+.kumi-setting{margin:0}
+@media(max-width:720px){.kumi-widget{right:14px;bottom:calc(76px + env(safe-area-inset-bottom));max-width:calc(100vw - 28px)}.kumi-panel{width:min(315px,calc(100vw - 28px))}.shell:has(.kumi-widget:not([hidden])){padding-bottom:150px}} 
+@media(prefers-reduced-motion:no-preference){.kumi-panel:not([hidden]){animation:kumi-in .16s ease-out}@keyframes kumi-in{from{transform:translateY(5px);opacity:0}to{transform:none;opacity:1}}}
