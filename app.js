@@ -1,5 +1,5 @@
 import {API_URL} from './config.js';
-import {DemoStore,JournalStore,isoDate,parseDate,shift,period,summarize,CATEGORIES} from './store.js';
+import {DemoStore,JournalStore,isoDate,parseDate,shift,period,summarize,CATEGORIES} from './store.js?v=fetch-fix1';
 const $=id=>document.getElementById(id),nf=new Intl.NumberFormat('ru-RU',{maximumFractionDigits:1}),fmt=n=>nf.format(n),today=()=>isoDate(new Date());
 let registerMode=false,selected=today(),mode='week',view='log',store=null,state=null,demo=false,editId=null,editPhoto='',deleteId=null,photoUrl=null,loadedUrls=[],serial=0,busy=false;
 const captionDate=d=>parseDate(d).toLocaleDateString('ru-RU',{day:'numeric',month:'short',year:'numeric'});
